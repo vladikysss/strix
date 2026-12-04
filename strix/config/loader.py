@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any, Union, get_args, get_origin
 
 from pydantic import AliasChoices, BaseModel
 
+from strix.config import nanogpt
 from strix.config.settings import LlmSettings, Settings
 from strix.utils.secret_files import write_secret_text
 
@@ -44,6 +45,8 @@ def load_settings() -> Settings:
         source_path = _override or _DEFAULT_PATH
         init_kwargs: dict[str, Any] = _read_json_overrides(source_path)
         _cached = Settings(**init_kwargs)
+        nanogpt.apply_defaults(_cached)
+        nanogpt.install_catalog()
         logger.debug(
             "load_settings: resolved (override=%s, file_used=%s, json_keys=%d)",
             _override is not None,

@@ -9,6 +9,14 @@ Configure Strix using environment variables or a config file.
 
 <ParamField path="STRIX_LLM" type="string" required>
   Model name in LiteLLM format (e.g., `openrouter/z-ai/glm-5.3`, `openai/gpt-6.1-sol`).
+  This fork also accepts `nanogpt/<model>`; `nanogpt/z-ai/glm-5.3-uncensored`
+  is the default when `NANOGPT_API_KEY` is set.
+</ParamField>
+
+<ParamField path="NANOGPT_API_KEY" type="string">
+  NanoGPT API key. Required for `nanogpt/` models; `LLM_API_KEY` also works.
+  The endpoint and chat-completions API path are filled in automatically, and
+  the model's declared price is used by `--max-budget`.
 </ParamField>
 
 <ParamField path="STRIX_EFFORT_LLMS" type="string">
@@ -67,7 +75,8 @@ Configure Strix using environment variables or a config file.
 </ParamField>
 
 <Note>
-  Setting any of these prices replaces the provider-reported and LiteLLM cost for `STRIX_LLM` in reports and `--max-budget`. An unset input or output price counts as `0`, so set both. A separate `STRIX_DEDUPE_MODEL` keeps its LiteLLM price.
+  `nanogpt/` models already declare prices, so these overrides are optional
+  there. Setting any of these prices replaces the provider-reported and LiteLLM cost for `STRIX_LLM` in reports and `--max-budget`. An unset input or output price counts as `0`, so set both. A separate `STRIX_DEDUPE_MODEL` keeps its LiteLLM price.
 </Note>
 
 <ParamField path="STRIX_API_TYPE" type="string">

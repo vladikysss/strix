@@ -8,7 +8,7 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.text import Text
 
-from strix.config import IntegrationSettings, codex, load_settings
+from strix.config import IntegrationSettings, codex, load_settings, nanogpt
 from strix.interface.utils import (
     check_docker_connection,
     image_exists,
@@ -54,7 +54,10 @@ def validate_environment() -> None:
         missing_required_vars.append("STRIX_LLM")
 
     if not settings.llm.api_key:
-        missing_optional_vars.append("LLM_API_KEY")
+        if nanogpt.is_nanogpt_model(settings.llm.model):
+            missing_required_vars.append(nanogpt.API_KEY_ENV)
+        else:
+            missing_optional_vars.append("LLM_API_KEY")
 
     if not settings.llm.api_base:
         missing_optional_vars.append("LLM_API_BASE")
@@ -82,10 +85,14 @@ def validate_environment() -> None:
                 error_text.append("• ", style="white")
                 error_text.append("STRIX_LLM", style="bold cyan")
                 error_text.append(
-                    " - Model name to use (e.g., 'openrouter/z-ai/glm-5.3' or "
+                    " - Model name to use (e.g., 'nanogpt/z-ai/glm-5.3-uncensored' or "
                     "'anthropic/claude-opus-4-7')\n",
                     style="white",
                 )
+            elif var == nanogpt.API_KEY_ENV:
+                error_text.append("• ", style="white")
+                error_text.append(nanogpt.API_KEY_ENV, style="bold cyan")
+                error_text.append(" - API key for NanoGPT\n", style="white")
 
         if missing_optional_vars:
             error_text.append("\nOptional environment variables:\n", style="white")

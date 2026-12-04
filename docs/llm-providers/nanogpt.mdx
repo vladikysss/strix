@@ -1,0 +1,38 @@
+---
+title: "NanoGPT"
+description: "Configure Strix with uncensored models via NanoGPT"
+---
+
+[NanoGPT](https://nano-gpt.com) serves OpenAI-compatible chat completions and hosts uncensored model variants that keep fewer refusals during security work.
+
+## Models
+
+This fork declares the following models, cheapest tier first:
+
+| Model | Tier | Input / output USD per 1M | Capabilities |
+| --- | --- | --- | --- |
+| `nanogpt/deepseek/deepseek-v4.1-flash-1017-uncensored:thinking` | 1 | $0.33 / $1.32 | Tools, vision, reasoning |
+| `nanogpt/z-ai/glm-5.3-flash-uncensored` | 2 | $0.20 / $0.80 | Tools, vision, reasoning, strict tools |
+| `nanogpt/z-ai/glm-5.3-uncensored` | 3 | $0.55 / $1.40 | Tools, reasoning, no vision |
+
+## Setup
+
+```bash
+export NANOGPT_API_KEY="your-key"
+export STRIX_LLM="nanogpt/z-ai/glm-5.3-uncensored"
+strix --target ./app
+```
+
+With `NANOGPT_API_KEY` set and no `STRIX_LLM`, Strix defaults to GLM 5.3 Uncensored. The base URL and chat-completions API path are filled in; `LLM_API_BASE` and `STRIX_API_TYPE` are optional.
+
+## Sub-agent tiers
+
+When `STRIX_EFFORT_LLMS` is unset, sub-agents are assigned efforts across all three tiers, so cheap models handle exploration and the root model gets deep analysis. Override the ladder with a low-to-high comma-separated list if needed:
+
+```bash
+export STRIX_EFFORT_LLMS="nanogpt/deepseek/deepseek-v4.1-flash-1017-uncensored:thinking,nanogpt/z-ai/glm-5.3-uncensored"
+```
+
+## Budget
+
+Prices above are declared to Strix and counted against `--max-budget`, including sub-agent calls. Keep `--max-budget` on early runs. Check the provider's current price list before long scans.

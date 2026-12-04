@@ -39,7 +39,7 @@ from openai.types.responses.response_usage import ResponseUsage
 from openai.types.shared import Reasoning
 
 from strix.agents.prompt import CACHE_POINT
-from strix.config import codex
+from strix.config import codex, nanogpt
 from strix.config.loader import load_settings
 from strix.config.tool_call_arguments import repair_input
 from strix.config.tool_call_ids import TurnCallIdRewriter, dedupe_input
@@ -635,6 +635,10 @@ class StrixProvider(MultiProvider):
             )
         if prefix == "ollama" and stripped_model_name:
             return self._get_fallback_provider("litellm"), f"ollama_chat/{stripped_model_name}"
+        if prefix == "nanogpt" and stripped_model_name:
+            # The endpoint is OpenAI-compatible; send the bare id so NanoGPT
+            # never sees Strix's routing prefix.
+            return self.openai_provider, stripped_model_name
         return self._get_fallback_provider("litellm"), original_model_name
 
     def get_model(self, model_name: str | None) -> Model:
@@ -733,6 +737,8 @@ DEFAULT_MODEL_RETRY = ModelRetrySettings(
 def configure_sdk_model_defaults(settings: Settings) -> None:
     """Apply Strix config to SDK-native defaults."""
     llm = settings.llm
+    nanogpt.apply_defaults(settings)
+    nanogpt.install_catalog()
     set_tracing_disabled(True)
     from strix.report.state import record_llm_request
 
@@ -1065,6 +1071,9 @@ def supports_strict_tool_schemas(model_name: str) -> bool:
     exceeded and the request is rejected outright.
     """
     name = model_name.strip().lower()
+    if nanogpt.is_nanogpt_model(name):
+        spec = nanogpt.model_spec(name)
+        return bool(spec and spec.supports_strict_tools)
     return not any(marker in name for marker in _ANTHROPIC_MODEL_MARKERS)
 
 
@@ -1091,6 +1100,9 @@ def _catalog_entry(model_name: str) -> dict[str, Any] | None:
     """LiteLLM's cost-map entry for the model, looked up as it would route it."""
     import litellm
 
+    nanogpt_entry = nanogpt.catalog_entry(model_name)
+    if nanogpt_entry is not None:
+        return nanogpt_entry
     name = _bare_openai_name(model_name)
     entry = litellm.model_cost.get(name)
     if entry is None and "/" in name:

@@ -64,6 +64,33 @@ Strix are autonomous AI penetration testing agents that act just like real hacke
 </div>
 
 
+## NanoGPT fork (uncensored models)
+
+This fork adds a first-class NanoGPT provider preset for uncensored models.
+Set one key and pick a model tier; the preset supplies the endpoint, prices,
+tool/image capabilities, and a sub-agent effort ladder.
+
+```bash
+export NANOGPT_API_KEY="your-key"
+# Root agent, strongest tier (default):
+export STRIX_LLM="nanogpt/z-ai/glm-5.3-uncensored"
+```
+
+| Model | Tier | Input / output USD per 1M | Use |
+| --- | --- | --- | --- |
+| `nanogpt/z-ai/glm-5.3-uncensored` | 3 (root) | $0.55 / $1.40 | Deep analysis, coordination |
+| `nanogpt/z-ai/glm-5.3-flash-uncensored` | 2 | $0.20 / $0.80 | Fast sub-agents, screenshots |
+| `nanogpt/deepseek/deepseek-v4.1-flash-1017-uncensored:thinking` | 1 | $0.33 / $1.32 | Cheap exploration and triage |
+
+With no `STRIX_EFFORT_LLMS` set, sub-agents climb all three tiers by task
+difficulty. Prices are declared for `--max-budget`, so it caps spend on the
+strongest model too. Override the ladder with a comma-separated list ordered
+low to high; all levels use `NANOGPT_API_KEY`.
+
+The fork defaults to GLM 5.3 Uncensored when `NANOGPT_API_KEY` is present.
+`LLM_API_BASE` / `STRIX_API_TYPE` are filled in for you; keep
+`--max-budget` on the first runs.
+
 ## Use Cases
 
 - **Application Security Testing** - Detect and validate critical vulnerabilities in your applications
