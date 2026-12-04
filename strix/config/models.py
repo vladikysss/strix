@@ -584,7 +584,8 @@ class _CredentialedLitellmProvider(ModelProvider):
 class StrixProvider(MultiProvider):
     """Route any non-OpenAI prefix through LiteLLM with the prefix preserved,
     so users type ``deepseek/deepseek-chat`` rather than
-    ``litellm/deepseek/deepseek-chat``.
+    ``litellm/deepseek/deepseek-chat``. ``nanogpt/`` is the exception: it goes
+    to the OpenAI-compatible NanoGPT endpoint with its prefix stripped.
 
     ``api_key``/``base_url`` bind every route this provider resolves to one
     endpoint, for a secondary model (the dedupe judge) whose endpoint differs
